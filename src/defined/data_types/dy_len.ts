@@ -82,6 +82,9 @@ export const dyI64: Defined<bigint> = {
   encoder: class DyI64 implements DataWriter {
     private data: bigint;
     constructor(data: bigint) {
+      if (BigInt.asIntN(64, data) !== data) {
+        throw new RangeError("dyI64 value is outside the signed 64-bit range");
+      }
       data = (data << BigInt(1)) ^ (data >> BigInt(63));
       this.data = data;
       this.byteLength = calcU64DByte(data);
