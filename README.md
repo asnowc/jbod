@@ -28,7 +28,7 @@ suited to dynamically typed languages such as JavaScript.
 | `null`       |                                                           |
 | `undefined`  |                                                           |
 | `number`     | Supports `NaN`, `-Infinity`, and `Infinity`               |
-| `bigint`     |                                                           |
+| `bigint`     | Signed 64-bit; out-of-range values throw `RangeError`     |
 | `Uint8Array` |                                                           |
 | `string`     |                                                           |
 | `RegExp`     |                                                           |

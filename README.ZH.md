@@ -27,7 +27,7 @@ JBOD 是一个 JavaScript 二进制序列化与反序列化库。它支持更多
 | `null`       |                                                  |
 | `undefined`  |                                                  |
 | `number`     | 支持 `NaN`、`-Infinity` 和 `Infinity`            |
-| `bigint`     |                                                  |
+| `bigint`     | 限有符号 64 位整数，编码越界时抛出 `RangeError`  |
 | `Uint8Array` |                                                  |
 | `string`     |                                                  |
 | `RegExp`     |                                                  |

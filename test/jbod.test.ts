@@ -1,4 +1,4 @@
-import JBOD, { DataType, varints } from "jbod";
+import JBOD, { DataType, StructCodec, varints } from "jbod";
 import { baseDataTypes, compoundTypes, unsupportedData } from "./__mocks__/data_type.cases.ts";
 import "./expects/expect.ts";
 import { describe, expect, test } from "vitest";
@@ -27,6 +27,37 @@ describe("encode", function () {
     const buf = JBOD.encode(data);
     expect(buf.byteLength).toBe(1 + 9 * data.length + 1);
     expect(JBOD.decode(buf).data).toEqual(data);
+  });
+});
+
+describe("bigint (dyI64)", function () {
+  const min = -(2n ** 63n);
+  const max = 2n ** 63n - 1n;
+
+  test("保留有符号 64 位边界的编码和嵌套值", function () {
+    expect(Buffer.from(JBOD.encodeContent(min)).toString("hex")).toBe("ffffffffffffffffff01");
+    expect(Buffer.from(JBOD.encodeContent(max)).toString("hex")).toBe("feffffffffffffffff01");
+    const data = [min, 0n, max];
+    const buf = JBOD.encode(data);
+    expect(JBOD.decode(buf)).toEqual({ data, offset: buf.byteLength });
+  });
+
+  test.each([min - 1n, max + 1n, 2n ** 64n - 1n, 2n ** 69n])("拒绝越界值 %s", function (value) {
+    expect(() => JBOD.encode(value)).toThrow(RangeError);
+  });
+
+  test("不携带类型时也拒绝越界值", function () {
+    expect(() => JBOD.encodeContent(min - 1n)).toThrow(RangeError);
+  });
+
+  test("在创建嵌套对象的 writer 时拒绝越界值", function () {
+    expect(() => JBOD.createWriter({ values: [max, max + 1n] })).toThrow(RangeError);
+  });
+
+  test("显式指定 dyI64 的字段遵循相同范围", function () {
+    const codec = StructCodec.define({ id: { id: 1, type: "dyI64" } });
+    expect(codec.decode(codec.encode({ id: min })).data).toEqual({ id: min });
+    expect(() => codec.encode({ id: min - 1n })).toThrow(RangeError);
   });
 });
 
